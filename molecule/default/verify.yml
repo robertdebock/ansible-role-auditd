@@ -7,3 +7,15 @@
   tasks:
     - name: Check if connection still works
       ansible.builtin.ping:
+
+    - name: Find the rules files
+      ansible.builtin.find:
+        paths: /etc/audit/rules.d
+        file_type: file
+      register: auditd_verify_rules
+
+    - name: Test that only custom.rules is left
+      ansible.builtin.assert:
+        that:
+          - auditd_verify_rules.files | map(attribute='path') | list == [ "/etc/audit/rules.d/custom.rules" ]
+        quiet: true
