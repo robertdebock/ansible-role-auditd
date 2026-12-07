@@ -2,7 +2,7 @@
 - name: Verify
   hosts: all
   become: true
-  gather_facts: false
+  gather_facts: true
 
   tasks:
     - name: Check if connection still works
@@ -18,4 +18,24 @@
       ansible.builtin.assert:
         that:
           - auditd_verify_rules.files | map(attribute='path') | list == [ "/etc/audit/rules.d/custom.rules" ]
+        quiet: true
+
+    - name: Remove auditd, as documented with --tags remove
+      ansible.builtin.include_role:
+        name: robertdebock.auditd
+        tasks_from: remove
+
+    - name: Gather the package facts
+      ansible.builtin.package_facts:
+
+    - name: Check that the rules directory is gone
+      ansible.builtin.stat:
+        path: /etc/audit/rules.d
+      register: auditd_verify_removed
+
+    - name: Test that auditd is removed
+      ansible.builtin.assert:
+        that:
+          - not auditd_verify_removed.stat.exists
+          - "'audit' not in ansible_facts['packages'] and 'auditd' not in ansible_facts['packages']"
         quiet: true
