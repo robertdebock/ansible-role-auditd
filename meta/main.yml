@@ -12,7 +12,7 @@ galaxy_info:
         - all
     - name: EL
       versions:
-        - '9'
+        - all
     - name: Fedora
       versions:
         - all
