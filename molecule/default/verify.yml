@@ -8,6 +8,18 @@
     - name: Check if connection still works
       ansible.builtin.ping:
 
+    - name: Read auditd.conf
+      ansible.builtin.slurp:
+        src: /etc/audit/auditd.conf
+      register: auditd_verify_conf
+
+    - name: Test that deprecated options are not written
+      ansible.builtin.assert:
+        that:
+          - "'disp_qos' not in (auditd_verify_conf.content | b64decode)"
+          - "'dispatcher' not in (auditd_verify_conf.content | b64decode)"
+        quiet: true
+
     - name: Find the rules files
       ansible.builtin.find:
         paths: /etc/audit/rules.d
