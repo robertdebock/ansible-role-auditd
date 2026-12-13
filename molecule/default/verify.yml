@@ -49,5 +49,13 @@
       ansible.builtin.assert:
         that:
           - not auditd_verify_removed.stat.exists
+        quiet: true
+
+    # On Arch Linux the audit package is a dependency of pam and dbus, so it stays installed.
+    - name: Test that the audit packages are removed
+      ansible.builtin.assert:
+        that:
           - "'audit' not in ansible_facts['packages'] and 'auditd' not in ansible_facts['packages']"
         quiet: true
+      when:
+        - ansible_facts['pkg_mgr'] != "pacman"
