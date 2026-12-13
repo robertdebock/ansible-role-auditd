@@ -22,6 +22,9 @@ galaxy_info:
     - name: opensuse
       versions:
         - all
+    - name: ArchLinux
+      versions:
+        - all
   galaxy_tags:
     - auditd
     - system
