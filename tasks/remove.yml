@@ -30,9 +30,10 @@
   when:
     - ansible_facts['pkg_mgr'] == 'apt'
 
+# On Arch Linux the audit package is a dependency of pam and dbus, so it can't be removed.
 - name: remove | Remove the audit packages
   ansible.builtin.package:
     name: "{{ auditd_packages }}"
     state: absent
   when:
-    - ansible_facts['pkg_mgr'] != 'apt'
+    - ansible_facts['pkg_mgr'] not in [ "apt", "pacman" ]
